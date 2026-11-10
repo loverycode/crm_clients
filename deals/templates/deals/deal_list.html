@@ -4,31 +4,21 @@
 {% block content %}
     <h1>Сделки</h1>
 
+    <a href="{% url 'deals:create' %}" class="btn btn-success mb-3">
+        Создать сделку
+    </a>
+
     <form method="get" class="mb-4 row g-3">
-        <div class="col-md-3">
-            <select name="stage" class="form-select">
-                <option value="">Все стадии</option>
-                {% for code, name in stages %}
-                    <option value="{{ code }}" {% if stage == code %}selected{% endif %}>{{ name }}</option>
+        {% for field in form %}
+            <div class="col-md-3">
+                {{ field.label_tag }}
+                {{ field }}
+                {% for error in field.errors %}
+                    <div class="text-danger">{{ error }}</div>
                 {% endfor %}
-            </select>
-        </div>
-        <div class="col-md-3">
-            <select name="client" class="form-select">
-                <option value="">Все клиенты</option>
-                {% for c in clients %}
-                    <option value="{{ c.id }}" {% if client_id|stringformat:"s" == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-md-3">
-            <select name="sort" class="form-select">
-                <option value="id" {% if sort == 'id' %}selected{% endif %}>По ID</option>
-                <option value="-amount" {% if sort == '-amount' %}selected{% endif %}>По сумме (убыв)</option>
-                <option value="amount" {% if sort == 'amount' %}selected{% endif %}>По сумме (возр)</option>
-            </select>
-        </div>
-        <div class="col-md-3">
+            </div>
+        {% endfor %}
+        <div class="col-md-3 d-flex align-items-end">
             <button type="submit" class="btn btn-primary w-100">Применить</button>
         </div>
     </form>
@@ -37,11 +27,19 @@
     
     <ul class="list-group">
         {% for deal in deals %}
-            <li class="list-group-item d-flex justify-content-between">
-                <a href="{% url 'deals:detail' deal.id %}">
-                    {{ deal.title|default:"Сделка без темы" }} &mdash; {{ deal.client_name }}
-                </a>
-                {% include "deals/includes/deal_status.html" %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <a href="{% url 'deals:detail' deal.id %}">
+                        {{ deal.title|default:"Сделка без темы" }} &mdash; {{ deal.client_name }}
+                    </a>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    {% include "deals/includes/deal_status.html" %}
+                    <a href="{% url 'deals:update' deal.id %}" 
+                       class="btn btn-sm btn-outline-warning">
+                        Редактировать
+                    </a>
+                </div>
             </li>
         {% empty %}
             <li class="list-group-item">Сделки не найдены.</li>
@@ -52,11 +50,21 @@
     <nav class="mt-4">
         <ul class="pagination">
             {% if page_obj.has_previous %}
-                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&stage={{ stage }}&client={{ client_id }}&sort={{ sort }}">Назад</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.stage %}&stage={{ request.GET.stage }}{% endif %}{% if request.GET.client %}&client={{ request.GET.client }}{% endif %}{% if request.GET.manager %}&manager={{ request.GET.manager }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                        Назад
+                    </a>
+                </li>
             {% endif %}
-            <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span></li>
+            <li class="page-item disabled">
+                <span class="page-link">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            </li>
             {% if page_obj.has_next %}
-                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&stage={{ stage }}&client={{ client_id }}&sort={{ sort }}">Вперед</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.stage %}&stage={{ request.GET.stage }}{% endif %}{% if request.GET.client %}&client={{ request.GET.client }}{% endif %}{% if request.GET.manager %}&manager={{ request.GET.manager }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">
+                        Вперед
+                    </a>
+                </li>
             {% endif %}
         </ul>
     </nav>

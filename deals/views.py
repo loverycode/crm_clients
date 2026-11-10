@@ -1,11 +1,13 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Count, Sum, Q, F
 from django.core.paginator import Paginator
 from .models import Deal
 from clients.models import Client, Manager
+from .forms import DealFilterForm, DealForm
 
 
 def deals_list(request):
+    form = DealFilterForm(request.GET or None)
     deals = Deal.objects.annotate(
         client_name=F("client__name"),
         manager_name=F("manager__name")
@@ -13,17 +15,21 @@ def deals_list(request):
         "id", "title", "amount", "stage", "client_name", "manager_name"
     )
 
-    stage = request.GET.get('stage', '').strip()
-    if stage:
-        deals = deals.filter(stage=stage)
+    if form.is_bound and form.is_valid():
+        cd = form.cleaned_data
+        if cd.get('stage'):
+            deals = deals.filter(stage=cd['stage'])
+        if cd.get('client'):
+            deals = deals.filter(client=cd['client'])
+        if cd.get('manager'):
+            deals = deals.filter(manager=cd['manager'])
+        sort = cd.get('sort') or 'id'
+    else:
+        sort = request.GET.get('sort', 'id')
+        if sort not in ['id', '-id', 'amount', '-amount', 'stage']:
+            sort = 'id'
 
-    client_id = request.GET.get('client', '').strip()
-    if client_id and client_id.isdigit():
-        deals = deals.filter(client_id=int(client_id))
-
-    sort = request.GET.get('sort', 'id')
-    if sort in ['id', '-id', 'amount', '-amount', 'stage']:
-        deals = deals.order_by(sort)
+    deals = deals.order_by(sort)
 
     paginator = Paginator(deals, 5)
     page_obj = paginator.get_page(request.GET.get('page'))
@@ -31,9 +37,7 @@ def deals_list(request):
     context = {
         'deals': page_obj,
         'page_obj': page_obj,
-        'stage': stage,
-        'client_id': client_id,
-        'sort': sort,
+        'form': form,
         'clients': Client.objects.all(),
         'stages': Deal.Stage.choices,
     }
@@ -76,3 +80,26 @@ def statistics(request):
         "total_amount": total_stats['total_amount'] or 0,
     }
     return render(request, "deals/statistics.html", context)
+
+
+def deal_create(request):
+    if request.method == 'POST':
+        form = DealForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('deals:list')
+    else:
+        form = DealForm()
+    return render(request, 'deals/deal_form.html', {'form': form})
+
+
+def deal_update(request, deal_id):
+    deal = get_object_or_404(Deal, pk=deal_id)
+    if request.method == 'POST':
+        form = DealForm(request.POST, instance=deal)
+        if form.is_valid():
+            form.save()
+            return redirect('deals:list')
+    else:
+        form = DealForm(instance=deal)
+    return render(request, 'deals/deal_form.html', {'form': form, 'deal': deal})
