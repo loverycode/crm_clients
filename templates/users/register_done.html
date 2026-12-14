@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация завершена – CRM{% endblock %}
+
+{% block content %}
+    <h1>Регистрация завершена</h1>
+    <p>Аккаунт создан. Теперь вы можете <a href="{% url 'users:login' %}">войти</a>.</p>
+{% endblock %}

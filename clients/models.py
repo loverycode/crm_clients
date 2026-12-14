@@ -2,6 +2,7 @@ from django.db import models
 from django.urls import reverse
 from pytils.translit import slugify
 from datetime import date
+from django.conf import settings
 
 
 class Client(models.Model):
@@ -65,6 +66,14 @@ class Client(models.Model):
 class Manager(models.Model):
     name = models.CharField(max_length=256, verbose_name="Имя")
     email = models.EmailField(verbose_name="Email")
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="manager_profile",
+        verbose_name="Учётная запись",
+    )
 
     class Meta:
         verbose_name = "Менеджер"

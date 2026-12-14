@@ -44,11 +44,10 @@ class DealForm(forms.ModelForm):
 
     class Meta:
         model = Deal
-        fields = ['title', 'client', 'manager', 'contact', 'amount', 'stage']
+        fields = ['title', 'client', 'contact', 'amount', 'stage']
         labels = {
             'title': 'Тема сделки',
             'client': 'Клиент',
-            'manager': 'Менеджер',
             'contact': 'Контакт',
             'amount': 'Сумма',
             'stage': 'Стадия',

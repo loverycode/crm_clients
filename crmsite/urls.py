@@ -23,6 +23,7 @@ urlpatterns = [
     path('', include('homepage.urls')),
     path('clients/', include('clients.urls')),
     path('deals/', include('deals.urls')),
+    path('users/', include('users.urls')),
 ]
 if settings.DEBUG:
     import debug_toolbar

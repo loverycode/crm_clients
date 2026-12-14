@@ -54,9 +54,20 @@
         <h1 class="text-danger">Сделка не найдена</h1>
         <p>Сделка с указанным идентификатором отсутствует.</p>
     {% endif %}
-    <a href="{% url 'deals:update' deal.id %}" class="btn btn-warning">
-        Редактировать
-    </a>
+
+    {% if can_edit %}
+        <a href="{% url 'deals:update' deal.id %}" class="btn btn-warning">
+            Редактировать
+        </a>
+        {% if deal.stage != deal.Stage.CANCELLED %}
+            <form method="post" action="{% url 'deals:cancel' deal.id %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">
+                    Отменить сделку
+                </button>
+            </form>
+        {% endif %}
+    {% endif %}
     <a href="{% url 'deals:list' %}" class="btn btn-outline-secondary mt-3">
         &larr; к списку сделок
     </a>

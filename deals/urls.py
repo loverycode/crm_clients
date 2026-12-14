@@ -9,4 +9,5 @@ urlpatterns = [
     path("create/", views.DealCreateView.as_view(), name="create"),
     path("<int:deal_id>/", views.DealDetailView.as_view(), name="detail"),
     path("<int:deal_id>/edit/", views.DealUpdateView.as_view(), name="update"),
+    path("<int:deal_id>/cancel/", views.DealCancelView.as_view(), name="cancel"),
 ]

@@ -17,3 +17,13 @@ Thumbs.db
 *.tmp
 *.pyc
 __pycache__/
+
+# База данных
+db.sqlite3
+db.sqlite3.bak
+
+# Отправленные письма (файловый EMAIL_BACKEND)
+sent_emails/
+
+# Медиафайлы
+media/
