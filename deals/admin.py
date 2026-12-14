@@ -26,7 +26,6 @@ class DealInline(admin.TabularInline):
     def get_formset(self, request, obj=None, **kwargs):
         formset = super().get_formset(request, obj, **kwargs)
         if obj:
-            # Скрываем поле client и подставляем текущего клиента
             formset.form.base_fields['client'].widget = forms.HiddenInput()
             formset.form.base_fields['client'].initial = obj
         return formset

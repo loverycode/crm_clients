@@ -5,7 +5,7 @@ from . import views
 app_name = "clients"
 
 urlpatterns = [
-    path("", views.clients_list, name="list"),
-    path("managers/", views.managers_load, name="managers_load"),
-    path("<slug:slug>/", views.client_detail, name="detail"),
+    path("", views.ClientListView.as_view(), name="list"),
+    path("managers/", views.ManagerLoadView.as_view(), name="managers_load"),
+    path("<slug:slug>/", views.ClientDetailView.as_view(), name="detail"),
 ]

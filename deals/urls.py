@@ -4,9 +4,9 @@ from . import views
 app_name = "deals"
 
 urlpatterns = [
-    path("", views.deals_list, name="list"),
-    path("statistics/", views.statistics, name="statistics"),
-    path("create/", views.deal_create, name="create"),
-    path("<int:deal_id>/", views.deal_detail, name="detail"),
-    path("<int:deal_id>/edit/", views.deal_update, name="update"),
+    path("", views.DealListView.as_view(), name="list"),
+    path("statistics/", views.StatisticsView.as_view(), name="statistics"),
+    path("create/", views.DealCreateView.as_view(), name="create"),
+    path("<int:deal_id>/", views.DealDetailView.as_view(), name="detail"),
+    path("<int:deal_id>/edit/", views.DealUpdateView.as_view(), name="update"),
 ]

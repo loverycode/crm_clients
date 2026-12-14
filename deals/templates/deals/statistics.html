@@ -38,7 +38,8 @@
         <tbody>
             {% for row in by_client %}
                 <tr>
-                    <td>{{ row.client_name }}</td>
+                    {# ПР13: было row.client_name, но поле модели Client — name #}
+                    <td>{{ row.name }}</td>
                     <td class="text-end">{{ row.deals_count }}</td>
                     <td class="text-end">{{ row.total_amount|floatformat:0 }} ₽</td>
                 </tr>
@@ -59,7 +60,7 @@
         <tbody>
             {% for row in by_manager %}
                 <tr>
-                    <td>{{ row.manager_name }}</td>
+                    <td>{{ row.name }}</td>
                     <td class="text-end">{{ row.deals_count }}</td>
                 </tr>
             {% empty %}

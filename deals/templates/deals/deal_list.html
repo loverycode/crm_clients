@@ -24,18 +24,20 @@
     </form>
 
     <p>Всего сделок: {{ page_obj.paginator.count }}</p>
-    
+
     <ul class="list-group">
         {% for deal in deals %}
             <li class="list-group-item d-flex justify-content-between align-items-center">
                 <div>
                     <a href="{% url 'deals:detail' deal.id %}">
-                        {{ deal.title|default:"Сделка без темы" }} &mdash; {{ deal.client_name }}
+                        {{ deal.title|default:"Сделка без темы" }} &mdash;
+                        {# ПР13: было deal.client_name (из .values()), теперь select_related #}
+                        {{ deal.client.name }}
                     </a>
                 </div>
                 <div class="d-flex gap-2 align-items-center">
                     {% include "deals/includes/deal_status.html" %}
-                    <a href="{% url 'deals:update' deal.id %}" 
+                    <a href="{% url 'deals:update' deal.id %}"
                        class="btn btn-sm btn-outline-warning">
                         Редактировать
                     </a>
